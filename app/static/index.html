@@ -281,6 +281,7 @@
                   <option value="Самарканд">🛫 Самарканд (SKD)</option>
                   <option value="Бухара">🛫 Бухара (BHK)</option>
                   <option value="Фергана">🛫 Фергана (FEG)</option>
+                  <option value="Ургенч">🛫 Ургенч (UGC)</option>
                 </select>
               </div>
 
@@ -298,9 +299,12 @@
                   <option value="Малайзия">🇲🇾 Малайзия (Куала-Лумпур, Лангкави)</option>
                   <option value="Индонезия">🇮🇩 Индонезия (Бали)</option>
                   <option value="Грузия">🇬🇪 Грузия (Тбилиси, Батуми)</option>
+                  <option value="Азербайджан">🇦🇿 Азербайджан (Баку)</option>
                   <option value="Шри-Ланка">🇱🇰 Шри-Ланка</option>
                   <option value="Китай">🇨🇳 Китай (Хайнань)</option>
                   <option value="Оман">🇴🇲 Оман (Маскат)</option>
+                  <option value="Маврикий">🇲🇺 Маврикий</option>
+                  <option value="Сейшелы">🇸🇨 Сейшелы</option>
                 </select>
               </div>
 
@@ -311,25 +315,30 @@
                   <span class="text-[10px] text-slate-400 font-normal">или все 19+</span>
                 </label>
                 <select id="selected_operator" class="w-full bg-brand-50/40 border border-brand-200 rounded-xl px-3 py-2 text-xs font-bold text-brand-900 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
-                  <option value="all" selected>🌟 Все туроператоры (Сравнить всех 19+)</option>
-                  <option value="kompas">🏢 Kompas Tour (online.uz.kompastour.com)</option>
-                  <option value="easybooking">🏢 EasyBooking (tours.easybooking.uz)</option>
-                  <option value="selfietravel">🏢 Selfie Travel (b2b.selfietravel.kz)</option>
-                  <option value="kazunion">🏢 Kazunion (online.kazunion.com)</option>
-                  <option value="flykhiva">🏢 Fly Khiva (b2b.flykhiva.travel)</option>
-                  <option value="rightflight">🏢 Right Flight (online.right-flight.org)</option>
-                  <option value="malva">🏢 Malva Tour (malvatouroperator.uz)</option>
-                  <option value="uzprestige">🏢 Uz-Prestige (online.uz-prestige.com)</option>
-                  <option value="crystalbay">🏢 Crystal Bay (booking-uz.crystalbay.com)</option>
-                  <option value="asialuxe">🏢 Asialuxe Travel (b2b.asialuxe.uz)</option>
-                  <option value="centrum">🏢 Centrum Holidays (online.centrum-holidays.com)</option>
-                  <option value="pegast">🏢 Pegas Touristik (uz.pegast.asia)</option>
-                  <option value="enjoyfly">🏢 Enjoy Fly (b2b.enjoyfly.uz)</option>
-                  <option value="delux">🏢 Delux Tur (b2bdeluxtur.com)</option>
-                  <option value="atlas">🏢 Atlas Aviatour (atlasaviatour.uz)</option>
-                  <option value="izel">🏢 Izel Booking (izelbooking.com)</option>
-                  <option value="ratehawk">🏢 RateHawk (ratehawk.com)</option>
-                  <option value="velikolepniy">🏢 Velikolepniy Vek (velikolepniy-vek.com)</option>
+                  <option value="all" selected>🌟 Все туроператоры (Живой метапоиск)</option>
+                  <optgroup label="🟢 Открытые онлайн-шлюзы (Живой поиск)">
+                    <option value="kompas">🟢 Kompas Tour (online.uz.kompastour.com)</option>
+                    <option value="easybooking">🟢 EasyBooking (tours.easybooking.uz)</option>
+                    <option value="selfietravel">🟢 Selfie Travel (b2b.selfietravel.kz)</option>
+                    <option value="kazunion">🟢 Kazunion (online.kazunion.com)</option>
+                    <option value="flykhiva">🟢 Fly Khiva (b2b.flykhiva.travel)</option>
+                    <option value="rightflight">🟢 Right Flight (online.right-flight.org)</option>
+                    <option value="malva">🟢 Malva Tour (malvatouroperator.uz)</option>
+                    <option value="uzprestige">🟢 Uz-Prestige (online.uz-prestige.com)</option>
+                    <option value="crystalbay">🟢 Crystal Bay (booking-uz.crystalbay.com)</option>
+                  </optgroup>
+                  <optgroup label="🔒 Закрытые B2B-порталы (Нужен API/логин)">
+                    <option value="asialuxe">🔒 Asialuxe Travel (b2b.asialuxe.uz)</option>
+                    <option value="centrum">🔒 Centrum Holidays (online.centrum-holidays.com)</option>
+                    <option value="pegast">🔒 Pegas Touristik (uz.pegast.asia)</option>
+                    <option value="enjoyfly">🔒 Enjoy Fly (b2b.enjoyfly.uz)</option>
+                    <option value="delux">🔒 Delux Tur (b2bdeluxtur.com)</option>
+                    <option value="atlas">🔒 Atlas Aviatour (atlasaviatour.uz)</option>
+                    <option value="izel">🔒 Izel Booking (izelbooking.com)</option>
+                    <option value="ratehawk">🔒 RateHawk (ratehawk.com)</option>
+                    <option value="velikolepniy">🔒 Velikolepniy Vek (velikolepniy-vek.com)</option>
+                    <option value="mirjahon">🔒 Mir Jahon (mirjahon.uz)</option>
+                  </optgroup>
                 </select>
               </div>
 
@@ -1580,7 +1589,14 @@
 
         const opsList = data.operators_successful && data.operators_successful.length 
           ? data.operators_successful.join(', ') 
-          : 'Операторы подключены';
+          : 'нет активных рейсов по направлению';
+
+        const queriedList = data.operators_queried || [];
+        const successCount = (data.operators_successful || []).length;
+        const statusOpsPill = document.getElementById('statusOpsPill');
+        if (statusOpsPill && queriedList.length > 0) {
+          statusOpsPill.innerHTML = `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700" title="Опрошенные шлюзы: ${queriedList.join(', ')}">С откликом: <strong>${successCount}</strong> из ${queriedList.length} шлюзов</span>`;
+        }
 
         statusText.innerHTML = `Найдено <strong>${data.total_hotels}</strong> отелей (всего <strong>${data.total_tours}</strong> вылетов) среди операторов: <span class="text-emerald-700 font-bold">${opsList}</span>`;
         
@@ -1689,25 +1705,35 @@
       const container = document.getElementById('hotelsList');
       if (!groups || groups.length === 0) {
         if (window.lastSearchResponse && window.lastSearchResponse.filter_warning) {
-          const availMeals = (window.lastSearchResponse.available_meals_found || []).join(', ');
-          container.innerHTML = `
-            <div class="bg-gradient-to-br from-amber-50 to-orange-50/50 rounded-2xl p-8 text-center border border-amber-200 card-shadow max-w-2xl mx-auto my-4 animate-fade-in">
-              <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mx-auto mb-3 shadow-inner">
-                <i class="fa-solid fa-utensils"></i>
-              </div>
-              <h3 class="text-base font-bold text-amber-950">${window.lastSearchResponse.filter_warning}</h3>
+          const rawCount = window.lastSearchResponse.raw_tours_count || 0;
+          const actionBtns = rawCount > 0 ? `
               <p class="text-xs text-amber-800/80 mt-2 max-w-md mx-auto">
-                Туроператоры нашли <strong>${window.lastSearchResponse.raw_tours_count || 0}</strong> туров. Вы можете в 1 клик посмотреть все найденные варианты без строгого ограничения по питанию:
+                Туроператоры нашли <strong>${rawCount}</strong> туров. Вы можете в 1 клик посмотреть все найденные варианты без строгого ограничения по питанию:
               </p>
               <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
                 <button type="button" onclick="showAllRawTours()" class="px-5 py-2.5 bg-brand-500 hover:bg-brand-600 text-white rounded-xl text-xs font-bold transition shadow-sm flex items-center space-x-1.5 cursor-pointer">
                   <i class="fa-solid fa-eye"></i>
-                  <span>Показать все найденные туры (${window.lastSearchResponse.raw_tours_count || 0})</span>
+                  <span>Показать все найденные туры (${rawCount})</span>
                 </button>
                 <button type="button" onclick="quickApplyAvailableMeal()" class="px-4 py-2.5 bg-white hover:bg-slate-50 text-amber-900 border border-amber-300 rounded-xl text-xs font-bold transition cursor-pointer">
                   <i class="fa-solid fa-mug-saucer mr-1"></i> Выбрать доступное питание
                 </button>
               </div>
+          ` : `
+              <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+                <button type="button" onclick="document.getElementById('selected_operator').value='all'; document.getElementById('searchForm').dispatchEvent(new Event('submit'));" class="px-5 py-2.5 bg-brand-500 hover:bg-brand-600 text-white rounded-xl text-xs font-bold transition shadow-sm flex items-center space-x-1.5 cursor-pointer">
+                  <i class="fa-solid fa-globe"></i>
+                  <span>Искать по всем открытым операторам</span>
+                </button>
+              </div>
+          `;
+          container.innerHTML = `
+            <div class="bg-gradient-to-br from-amber-50 to-orange-50/50 rounded-2xl p-8 text-center border border-amber-200 card-shadow max-w-2xl mx-auto my-4 animate-fade-in">
+              <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mx-auto mb-3 shadow-inner">
+                <i class="fa-solid fa-circle-info"></i>
+              </div>
+              <h3 class="text-base font-bold text-amber-950">${window.lastSearchResponse.filter_warning}</h3>
+              ${actionBtns}
             </div>
           `;
           return;

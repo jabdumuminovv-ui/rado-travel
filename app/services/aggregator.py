@@ -48,6 +48,13 @@ class TourAggregatorService:
                     "сейшельские острова": "77",
                     "катар": "111",
                     "азербайджан": "61",
+                    "грузия": "30",
+                    "китай": "31",
+                    "хайнань": "31",
+                    "оман": "78",
+                    "индия": "6",
+                    "япония": "94",
+                    "южная корея": "57",
                     "малайзия": "12",
                     "индонезия": "11",
                     "бали": "11"
@@ -63,7 +70,8 @@ class TourAggregatorService:
                 towns_map={
                     "ташкент": "1853",
                     "tashkent": "1853",
-                    "самарканд": "1949"
+                    "самарканд": "1949",
+                    "ургенч": "2074"
                 },
                 states_map={
                     "оаэ": "13",
@@ -76,9 +84,14 @@ class TourAggregatorService:
                     "азербайджан": "36",
                     "маврикий": "54",
                     "сейшелы": "78",
+                    "сейшельские острова": "78",
                     "малайзия": "41",
                     "индонезия": "69",
-                    "бали": "69"
+                    "бали": "69",
+                    "китай": "31",
+                    "хайнань": "31",
+                    "занзибар": "88",
+                    "чехия": "28"
                 }
             )
         )
@@ -97,12 +110,17 @@ class TourAggregatorService:
                     "оаэ": "13",
                     "дубай": "13",
                     "египет": "10",
+                    "турция": "9",
                     "мальдивы": "50",
                     "катар": "63",
                     "грузия": "29",
                     "азербайджан": "36",
+                    "китай": "31",
+                    "хайнань": "31",
                     "малайзия": "41",
-                    "индонезия": "69"
+                    "индонезия": "69",
+                    "бали": "69",
+                    "чехия": "82"
                 }
             )
         )
@@ -115,7 +133,9 @@ class TourAggregatorService:
                 towns_map={
                     "ташкент": "839",
                     "tashkent": "839",
-                    "самарканд": "838"
+                    "самарканд": "838",
+                    "ургенч": "1451",
+                    "андижан": "1319"
                 },
                 states_map={
                     "оаэ": "11",
@@ -127,7 +147,13 @@ class TourAggregatorService:
                     "хайнань": "19",
                     "вьетнам": "22",
                     "грузия": "43",
-                    "азербайджан": "48"
+                    "азербайджан": "48",
+                    "малайзия": "13",
+                    "маврикий": "56",
+                    "мальдивы": "33",
+                    "сейшелы": "52",
+                    "сейшельские острова": "52",
+                    "оман": "77"
                 }
             )
         )
@@ -190,7 +216,10 @@ class TourAggregatorService:
                     "индонезия": "69",
                     "бали": "69",
                     "азербайджан": "36",
-                    "шри-ланка": "52"
+                    "шри-ланка": "52",
+                    "филиппины": "79",
+                    "кения": "83",
+                    "финляндия": "18"
                 }
             )
         )
@@ -206,7 +235,17 @@ class TourAggregatorService:
                     "самарканд": "2200"
                 },
                 states_map={
-                    "азербайджан": "36"
+                    "азербайджан": "36",
+                    "вьетнам": "43",
+                    "фукуок": "43",
+                    "грузия": "29",
+                    "египет": "10",
+                    "китай": "31",
+                    "хайнань": "31",
+                    "маврикий": "54",
+                    "оаэ": "13",
+                    "дубай": "13",
+                    "япония": "32"
                 }
             )
         )
@@ -234,8 +273,15 @@ class TourAggregatorService:
         ]
 
     async def search_all(self, params: SearchParams) -> SearchResponse:
-        # 1. Сверхбыстрый кэш в памяти (0.001s)
-        cache_key = f"{params.city_from}_{params.country}_{params.checkin_from}_{params.checkin_to}_{params.nights_from}_{params.nights_to}_{params.adults}_{params.children}_{params.selected_operator}_{params.stars_filter}_{params.meal_filter}_{params.currency}_{params.sort_order}"
+        # 1. Сверхбыстрый кэш в памяти (0.001s) — включает ВСЕ параметры поиска
+        ages_key = ",".join(str(a) for a in (params.child_ages or []))
+        ops_key = ",".join(params.operators or [])
+        cache_key = (
+            f"{params.city_from}_{params.country}_{params.checkin_from}_{params.checkin_to}_"
+            f"{params.nights_from}_{params.nights_to}_{params.adults}_{params.children}_{ages_key}_"
+            f"{params.selected_operator}_{ops_key}_{params.hotel_query or ''}_"
+            f"{params.only_available_flights}_{params.stars_filter}_{params.meal_filter}_{params.currency}_{params.sort_order}"
+        )
         now = time.time()
         if cache_key in self._search_cache:
             entry = self._search_cache[cache_key]
@@ -255,8 +301,15 @@ class TourAggregatorService:
             target_id = params.selected_operator.lower()
             connectors_to_run = [c for c in self.connectors if c.operator_id.lower() == target_id or target_id in c.name.lower()]
             if not connectors_to_run:
-                # fallback
-                connectors_to_run = self.connectors
+                return SearchResponse(
+                    total_tours=0,
+                    total_hotels=0,
+                    operators_queried=[params.selected_operator],
+                    operators_successful=[],
+                    hotels=[],
+                    raw_tours_count=0,
+                    filter_warning=f"Шлюз туроператора '{params.selected_operator}' требует индивидуальную B2B-авторизацию (API-ключ или логин/пароль агентства). Выберите «Все туроператоры» для мгновенного поиска по открытым шлюзам.",
+                )
         elif params.operators:
             op_set = set(o.lower() for o in params.operators)
             connectors_to_run = [c for c in self.connectors if c.operator_id.lower() in op_set or c.name.lower() in op_set]
@@ -371,7 +424,10 @@ class TourAggregatorService:
 
     async def _safe_connector_search(self, connector: BaseTourConnector, params: SearchParams) -> List[TourItem]:
         try:
-            return await connector.search(params)
+            return await asyncio.wait_for(connector.search(params), timeout=18.0)
+        except asyncio.TimeoutError:
+            logger.warning(f"[{connector.name}] Превышен таймаут 18с — пропущен для сохранения скорости")
+            return []
         except Exception as e:
             logger.error(f"Ошибка в коннекторе {connector.name}: {e}")
             return []
